@@ -14,3 +14,4 @@
 - Added common schedule cmdlets for upcoming, previous, and next launches and events.
 - Added `Get-LaunchLibraryLaunchList` for the base `/launches/` endpoint.
 - Preserved API response details in request errors, including 429 throttle retry timing.
+- GitHub publish plan: create the public `jorgeasaurus/LaunchLibrary` repository, push a feature branch, and open a draft PR against `main`.

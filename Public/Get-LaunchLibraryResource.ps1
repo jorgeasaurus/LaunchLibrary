@@ -15,7 +15,7 @@ function Get-LaunchLibraryResource {
         [switch]$Raw
     )
 
-    $resourceDefinition = $script:LaunchLibraryResources | Where-Object Name -eq $Resource
+    $resourceDefinition = $script:LaunchLibraryResources | Where-Object Name -EQ $Resource
     if (-not $resourceDefinition) {
         $valid = $script:LaunchLibraryResources.Name -join ', '
         throw "Unknown resource '$Resource'. Valid resources: $valid"

@@ -31,8 +31,8 @@ function Get-LaunchLibraryConnection {
     param()
 
     [pscustomobject]@{
-        BaseUri = $script:LaunchLibraryConnection.BaseUri
+        BaseUri        = $script:LaunchLibraryConnection.BaseUri
         UseDevelopment = $script:LaunchLibraryConnection.UseDevelopment
-        Authenticated = -not [string]::IsNullOrWhiteSpace($script:LaunchLibraryConnection.ApiKey)
+        Authenticated  = -not [string]::IsNullOrWhiteSpace($script:LaunchLibraryConnection.ApiKey)
     }
 }

@@ -1,6 +1,6 @@
 $script:LaunchLibraryConnection = [ordered]@{
-    BaseUri = 'https://ll.thespacedevs.com'
-    ApiKey = $null
+    BaseUri        = 'https://ll.thespacedevs.com'
+    ApiKey         = $null
     UseDevelopment = $false
 }
 

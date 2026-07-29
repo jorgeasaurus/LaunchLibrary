@@ -16,11 +16,11 @@ $buildDir = Join-Path $buildRoot $moduleName
 
 function Install-BuildDependency {
     foreach ($dependency in @(
-        @{ Name = 'Pester'; MinimumVersion = '5.0.0' }
-        @{ Name = 'PSScriptAnalyzer'; MinimumVersion = '1.21.0' }
-    )) {
+            @{ Name = 'Pester'; MinimumVersion = '5.0.0' }
+            @{ Name = 'PSScriptAnalyzer'; MinimumVersion = '1.21.0' }
+        )) {
         $available = Get-Module -ListAvailable -Name $dependency.Name |
-            Where-Object Version -ge ([version]$dependency.MinimumVersion) |
+            Where-Object Version -GE ([version]$dependency.MinimumVersion) |
             Sort-Object Version -Descending |
             Select-Object -First 1
         if (-not $available) {
