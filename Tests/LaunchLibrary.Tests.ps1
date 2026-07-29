@@ -89,10 +89,11 @@ Describe 'LaunchLibrary module' {
 
         It 'returns the API throttle detail for HTTP 429 responses' {
             $response = [Net.Http.HttpResponseMessage]::new([Net.HttpStatusCode]::TooManyRequests)
-            $response.Content = [Net.Http.StringContent]::new('{"detail":"Request was throttled. Expected available in 1546 seconds."}')
             $exception = [Exception]::new('Response status code does not indicate success: 429.')
             $exception | Add-Member -NotePropertyName Response -NotePropertyValue $response
-            Mock Invoke-RestMethod { throw $exception }
+            $errorRecord = [Management.Automation.ErrorRecord]::new($exception, 'Http429', [Management.Automation.ErrorCategory]::InvalidOperation, $null)
+            $errorRecord.ErrorDetails = [Management.Automation.ErrorDetails]::new('{"detail":"Request was throttled. Expected available in 1546 seconds."}')
+            Mock Invoke-RestMethod { throw $errorRecord }
 
             {
                 Invoke-LaunchLibraryRequest -Path '/2.3.0/launches/'

@@ -41,40 +41,50 @@ function Get-LaunchLibraryRequestUri {
 
 function Get-LaunchLibraryResponseDetail {
     [CmdletBinding()]
-    param($Response)
+    param(
+        $Response,
+        [string]$ErrorDetails
+    )
 
-    if (-not $Response) { return $null }
+    $bodies = [System.Collections.Generic.List[string]]::new()
 
-    $body = $null
-    try {
-        if ($Response.Content) {
-            $body = $Response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
-        } elseif ($Response.PSObject.Methods.Name -contains 'GetResponseStream') {
-            $stream = $Response.GetResponseStream()
-            if ($stream) {
-                $reader = [IO.StreamReader]::new($stream)
-                try {
-                    $body = $reader.ReadToEnd()
-                } finally {
-                    $reader.Dispose()
-                    $stream.Dispose()
+    if ($Response) {
+        try {
+            if ($Response.Content) {
+                $bodies.Add($Response.Content.ReadAsStringAsync().GetAwaiter().GetResult())
+            } elseif ($Response.PSObject.Methods.Name -contains 'GetResponseStream') {
+                $stream = $Response.GetResponseStream()
+                if ($stream) {
+                    $reader = [IO.StreamReader]::new($stream)
+                    try {
+                        $bodies.Add($reader.ReadToEnd())
+                    } finally {
+                        $reader.Dispose()
+                        $stream.Dispose()
+                    }
                 }
             }
+        } catch {
+            Write-Verbose "Unable to read the HTTP error response body."
         }
-    } catch {
-        return $null
     }
 
-    if ([string]::IsNullOrWhiteSpace($body)) { return $null }
-
-    try {
-        $errorBody = $body | ConvertFrom-Json -ErrorAction Stop
-        if ($errorBody.detail) { return [string]$errorBody.detail }
-    } catch {
-        return $body.Trim()
+    if (-not [string]::IsNullOrWhiteSpace($ErrorDetails)) {
+        $bodies.Add($ErrorDetails)
     }
 
-    $body.Trim()
+    $fallback = $null
+    foreach ($body in $bodies) {
+        if ([string]::IsNullOrWhiteSpace($body)) { continue }
+        try {
+            $errorBody = $body | ConvertFrom-Json -ErrorAction Stop
+            if ($errorBody.detail) { return [string]$errorBody.detail }
+        } catch {
+            if (-not $fallback) { $fallback = $body.Trim() }
+        }
+    }
+
+    $fallback
 }
 
 function Invoke-LaunchLibraryApiRequest {
@@ -96,7 +106,7 @@ function Invoke-LaunchLibraryApiRequest {
         $errorResponse = $_.Exception.Response
         if ($errorResponse) { $statusCode = [int]$errorResponse.StatusCode }
         $suffix = if ($statusCode) { " (HTTP $statusCode)" } else { '' }
-        $detail = Get-LaunchLibraryResponseDetail -Response $errorResponse
+        $detail = Get-LaunchLibraryResponseDetail -Response $errorResponse -ErrorDetails $_.ErrorDetails.Message
         $message = if ($detail) { $detail } else { $_.Exception.Message }
         throw "Launch Library request failed${suffix}: $message"
     }
