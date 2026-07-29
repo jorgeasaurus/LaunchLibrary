@@ -39,6 +39,44 @@ function Get-LaunchLibraryRequestUri {
     $uri
 }
 
+function Get-LaunchLibraryResponseDetail {
+    [CmdletBinding()]
+    param($Response)
+
+    if (-not $Response) { return $null }
+
+    $body = $null
+    try {
+        if ($Response.Content) {
+            $body = $Response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+        } elseif ($Response.PSObject.Methods.Name -contains 'GetResponseStream') {
+            $stream = $Response.GetResponseStream()
+            if ($stream) {
+                $reader = [IO.StreamReader]::new($stream)
+                try {
+                    $body = $reader.ReadToEnd()
+                } finally {
+                    $reader.Dispose()
+                    $stream.Dispose()
+                }
+            }
+        }
+    } catch {
+        return $null
+    }
+
+    if ([string]::IsNullOrWhiteSpace($body)) { return $null }
+
+    try {
+        $errorBody = $body | ConvertFrom-Json -ErrorAction Stop
+        if ($errorBody.detail) { return [string]$errorBody.detail }
+    } catch {
+        return $body.Trim()
+    }
+
+    $body.Trim()
+}
+
 function Invoke-LaunchLibraryApiRequest {
     [CmdletBinding()]
     param(
@@ -55,9 +93,12 @@ function Invoke-LaunchLibraryApiRequest {
         $response = Invoke-RestMethod -Method Get -Uri $Uri -Headers $headers -ErrorAction Stop
     } catch {
         $statusCode = $null
-        if ($_.Exception.Response) { $statusCode = [int]$_.Exception.Response.StatusCode }
+        $errorResponse = $_.Exception.Response
+        if ($errorResponse) { $statusCode = [int]$errorResponse.StatusCode }
         $suffix = if ($statusCode) { " (HTTP $statusCode)" } else { '' }
-        throw "Launch Library request failed${suffix}: $($_.Exception.Message)"
+        $detail = Get-LaunchLibraryResponseDetail -Response $errorResponse
+        $message = if ($detail) { $detail } else { $_.Exception.Message }
+        throw "Launch Library request failed${suffix}: $message"
     }
 
     if ($Raw) { return $response }

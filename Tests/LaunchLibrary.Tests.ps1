@@ -87,6 +87,18 @@ Describe 'LaunchLibrary module' {
             $script:lastRequestUri | Should -Match '/2\.3\.0/launches/\?limit=1'
         }
 
+        It 'returns the API throttle detail for HTTP 429 responses' {
+            $response = [Net.Http.HttpResponseMessage]::new([Net.HttpStatusCode]::TooManyRequests)
+            $response.Content = [Net.Http.StringContent]::new('{"detail":"Request was throttled. Expected available in 1546 seconds."}')
+            $exception = [Exception]::new('Response status code does not indicate success: 429.')
+            $exception | Add-Member -NotePropertyName Response -NotePropertyValue $response
+            Mock Invoke-RestMethod { throw $exception }
+
+            {
+                Invoke-LaunchLibraryRequest -Path '/2.3.0/launches/'
+            } | Should -Throw '*HTTP 429*Request was throttled. Expected available in 1546 seconds.*'
+        }
+
         It 'rejects invalid documented API paths' {
             { Invoke-LaunchLibraryRequest -Path '/v1/launches/' } | Should -Throw
         }

@@ -13,3 +13,4 @@
 - Formatter recovery: restored zeroed source files and added dependency, fail-fast, and transactional safeguards.
 - Added common schedule cmdlets for upcoming, previous, and next launches and events.
 - Added `Get-LaunchLibraryLaunchList` for the base `/launches/` endpoint.
+- Preserved API response details in request errors, including 429 throttle retry timing.
