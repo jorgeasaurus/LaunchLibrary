@@ -1,0 +1,104 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: ['**']
+    tags:
+      - 'v*.*.*'
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+  pull_request:
+    branches: ['**']
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+  checks: read
+
+jobs:
+  build:
+    name: Build and Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4.2.2
+      - name: Bootstrap build environment
+        shell: pwsh
+        run: ./build.ps1
+      - name: Run PSScriptAnalyzer
+        shell: pwsh
+        run: ./build.ps1 -Task Analyze
+      - name: Run Pester tests
+        shell: pwsh
+        run: ./build.ps1 -Task Test
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: test-results-${{ matrix.os }}
+          path: build/TestResults/TestResults.xml
+          if-no-files-found: warn
+      - name: Build module
+        shell: pwsh
+        run: ./build.ps1 -Task Build
+      - name: Upload module package
+        if: success() && matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: module-build
+          path: build/LaunchLibrary/
+          if-no-files-found: error
+
+  release:
+    name: Publish and Release
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4.2.2
+      - name: Download module package
+        uses: actions/download-artifact@v4.3.0
+        with:
+          name: module-build
+          path: build/LaunchLibrary/
+      - name: Validate package and version tag
+        shell: pwsh
+        run: |
+          $manifest = Import-PowerShellDataFile ./LaunchLibrary.psd1
+          $tagVersion = '${{ github.ref_name }}' -replace '^v', ''
+          if ($manifest.ModuleVersion -ne $tagVersion) {
+            throw "Tag version ($tagVersion) does not match module version ($($manifest.ModuleVersion))."
+          }
+          Test-ModuleManifest ./build/LaunchLibrary/LaunchLibrary.psd1 | Out-Null
+          "version=$($manifest.ModuleVersion)" >> $env:GITHUB_OUTPUT
+        id: module_info
+      - name: Publish to PowerShell Gallery
+        shell: pwsh
+        env:
+          PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+        run: |
+          if (-not $env:PSGALLERY_API_KEY) { throw 'PSGALLERY_API_KEY secret is not set.' }
+          Publish-Module -Path ./build/LaunchLibrary -NuGetApiKey $env:PSGALLERY_API_KEY -Repository PSGallery -Force
+      - name: Create release archive
+        shell: pwsh
+        run: Compress-Archive -Path ./build/LaunchLibrary/* -DestinationPath ./build/LaunchLibrary-v${{ steps.module_info.outputs.version }}.zip -Force
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf631
+        with:
+          name: v${{ steps.module_info.outputs.version }}
+          generate_release_notes: true
+          files: build/LaunchLibrary-v${{ steps.module_info.outputs.version }}.zip

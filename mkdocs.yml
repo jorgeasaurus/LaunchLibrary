@@ -1,0 +1,33 @@
+site_name: LaunchLibrary Docs
+site_description: PowerShell client documentation for Launch Library API 2.3.0
+site_url: https://jorgeasaurus.github.io/LaunchLibrary/
+repo_url: https://github.com/jorgeasaurus/LaunchLibrary
+repo_name: jorgeasaurus/LaunchLibrary
+
+theme:
+  name: material
+  language: en
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.tracking
+    - content.code.copy
+    - search.highlight
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - API coverage: api-reference.md

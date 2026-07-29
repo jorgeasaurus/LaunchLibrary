@@ -1,0 +1,71 @@
+#Requires -Modules Pester
+
+$modulePath = Join-Path $PSScriptRoot '..' 'LaunchLibrary.psd1'
+Import-Module $modulePath -Force
+
+Describe 'LaunchLibrary module' {
+    It 'imports with all expected commands' {
+        $module = Get-Module LaunchLibrary
+        $module | Should -Not -BeNullOrEmpty
+        $module.ExportedCommands.Count | Should -Be 61
+        Get-Command Get-LaunchLibraryLaunch -Module LaunchLibrary | Should -Not -BeNullOrEmpty
+    }
+
+    It 'catalogs all 116 OpenAPI GET operations' {
+        @(Get-LaunchLibraryEndpoint).Count | Should -Be 116
+        @(Get-LaunchLibraryEndpoint -Name '/launches/upcoming/').Count | Should -Be 2
+    }
+
+    It 'uses production without an API key by default' {
+        Disconnect-LaunchLibrary
+        $connection = Get-LaunchLibraryConnection
+        $connection.BaseUri | Should -Be 'https://ll.thespacedevs.com'
+        $connection.Authenticated | Should -BeFalse
+    }
+
+    It 'configures a development connection without exposing its key' {
+        $connection = Connect-LaunchLibrary -ApiKey 'test-key' -UseDevelopment
+        $connection.BaseUri | Should -Be 'https://lldev.thespacedevs.com'
+        $connection.Authenticated | Should -BeTrue
+        $connection.PSObject.Properties.Name | Should -Not -Contain 'ApiKey'
+        Disconnect-LaunchLibrary
+        Connect-LaunchLibrary | Out-Null
+    }
+
+    InModuleScope LaunchLibrary {
+        It 'formats query values and invokes the requested endpoint' {
+            Mock Invoke-RestMethod {
+                $script:lastRequestUri = $Uri
+                [pscustomobject]@{ count = 1; next = $null; results = @([pscustomobject]@{ id = 'launch-1' }) }
+            }
+
+            $result = Get-LaunchLibraryLaunch -Scope Upcoming -Query @{ limit = 1; search = 'Artemis I' }
+
+            $result.id | Should -Be 'launch-1'
+            $script:lastRequestUri | Should -Match '/2\.3\.0/launches/upcoming/'
+            $script:lastRequestUri | Should -Match 'limit=1'
+            ConvertTo-LaunchLibraryQueryString -Query @{ search = 'Artemis I' } | Should -Be 'search=Artemis%20I'
+        }
+
+        It 'follows result pages when -All is specified' {
+            Mock Invoke-RestMethod {
+                if ($Uri -match 'offset=1') {
+                    [pscustomobject]@{ count = 2; next = $null; results = @([pscustomobject]@{ id = 2 }) }
+                } else {
+                    [pscustomobject]@{ count = 2; next = 'https://ll.thespacedevs.com/2.3.0/agencies/?offset=1'; results = @([pscustomobject]@{ id = 1 }) }
+                }
+            }
+
+            @(Get-LaunchLibraryAgency -All).id | Should -Be @(1, 2)
+            Assert-MockCalled Invoke-RestMethod -Times 2
+        }
+
+        It 'rejects invalid documented API paths' {
+            { Invoke-LaunchLibraryRequest -Path '/v1/launches/' } | Should -Throw
+        }
+
+        It 'rejects IDs for single endpoints' {
+            { Get-LaunchLibraryApiThrottle -Id '1' } | Should -Throw '*does not support an ID endpoint*'
+        }
+    }
+}

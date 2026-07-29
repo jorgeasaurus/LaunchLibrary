@@ -1,0 +1,13 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        { "label": "Bootstrap: Install Dependencies", "type": "shell", "command": "pwsh", "args": ["-NoProfile", "-File", "build.ps1"], "group": "build" },
+        { "label": "Build: Analyze", "type": "shell", "command": "pwsh", "args": ["-NoProfile", "-File", "build.ps1", "-Task", "Analyze"], "group": "build" },
+        { "label": "Build: Test", "type": "shell", "command": "pwsh", "args": ["-NoProfile", "-File", "build.ps1", "-Task", "Test"], "group": "test" },
+        { "label": "Build: Build Module", "type": "shell", "command": "pwsh", "args": ["-NoProfile", "-File", "build.ps1", "-Task", "Build"], "group": { "kind": "build", "isDefault": true } },
+        { "label": "Build: Full CI", "type": "shell", "command": "pwsh", "args": ["-NoProfile", "-File", "build.ps1", "-Task", "CI"], "group": "build" },
+        { "label": "Build: Clean", "type": "shell", "command": "pwsh", "args": ["-NoProfile", "-File", "build.ps1", "-Task", "Clean"] },
+        { "label": "Module: Import Local", "type": "shell", "command": "pwsh", "args": ["-NoProfile", "-Command", "Import-Module ./LaunchLibrary.psd1 -Force -Verbose"] },
+        { "label": "Format: All PowerShell Files", "type": "shell", "command": "pwsh", "args": ["-NoProfile", "-File", "scripts/Format-AllFiles.ps1"] }
+    ]
+}

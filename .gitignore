@@ -1,0 +1,5 @@
+build/
+site/
+.pester/
+.DS_Store
+*.user

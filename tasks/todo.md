@@ -1,0 +1,12 @@
+# LaunchLibrary module
+
+- [x] Implement module transport, auth, pagination, and endpoint catalog.
+- [x] Add resource commands, docs, tests, build, and editor tooling.
+- [x] Add CI, gallery release, GitHub Pages, and community files.
+- [x] Verify build, tests, analyzer, manifest, and endpoint coverage.
+
+## Review
+
+- `./build.ps1 -Task CI`: passed (8 Pester tests, PSScriptAnalyzer, staged manifest).
+- MkDocs strict build: passed.
+- Development API smoke test: passed (`Get-LaunchLibraryAgency -Query @{ limit = 1 }`).
