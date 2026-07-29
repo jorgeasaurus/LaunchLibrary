@@ -10,3 +10,4 @@
 - `./build.ps1 -Task CI`: passed (8 Pester tests, PSScriptAnalyzer, staged manifest).
 - MkDocs strict build: passed.
 - Development API smoke test: passed (`Get-LaunchLibraryAgency -Query @{ limit = 1 }`).
+- Formatter recovery: restored zeroed source files and added dependency, fail-fast, and transactional safeguards.

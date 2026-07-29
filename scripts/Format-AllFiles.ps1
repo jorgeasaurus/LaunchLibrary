@@ -3,13 +3,37 @@
 Formats PowerShell source files using PSScriptAnalyzer OTBS rules.
 #>
 [CmdletBinding()]
-param()
+param(
+    [ValidateScript({ Test-Path -Path $_ -PathType Container })]
+    [string]$Path = (Split-Path -Parent $PSScriptRoot)
+)
 
-$root = Split-Path -Parent $PSScriptRoot
-$files = Get-ChildItem -Path $root -Include *.ps1, *.psm1, *.psd1 -Recurse -File |
-    Where-Object FullName -notmatch '[\\/]build[\\/]'
+$ErrorActionPreference = 'Stop'
+$module = Get-Module -ListAvailable -Name PSScriptAnalyzer |
+    Sort-Object Version -Descending |
+    Select-Object -First 1
+if (-not $module) {
+    throw 'PSScriptAnalyzer is required. Run ./build.ps1 to install build dependencies.'
+}
 
-foreach ($file in $files) {
-    $formatted = Invoke-Formatter -ScriptDefinition (Get-Content -Path $file.FullName -Raw) -Settings CodeFormattingOTBS
-    Set-Content -Path $file.FullName -Value $formatted -NoNewline
+Import-Module -Name $module.Path -ErrorAction Stop
+
+$files = Get-ChildItem -Path $Path -Recurse -File |
+    Where-Object {
+        $_.Extension -in '.ps1', '.psm1', '.psd1' -and
+        $_.FullName -notmatch '[\\/](build|\.git)[\\/]'
+    }
+
+# Format every file before modifying any of them. A formatter failure therefore
+# leaves the source tree unchanged instead of writing an empty replacement.
+$formattedFiles = foreach ($file in $files) {
+    [pscustomobject]@{
+        Path = $file.FullName
+        Content = Invoke-Formatter -ScriptDefinition ([IO.File]::ReadAllText($file.FullName)) -Settings CodeFormattingOTBS
+    }
+}
+
+foreach ($file in $formattedFiles) {
+    [IO.File]::WriteAllText($file.Path, $file.Content, [Text.UTF8Encoding]::new($false))
+    Write-Verbose "Formatted $($file.Path)"
 }

@@ -69,3 +69,17 @@ Describe 'LaunchLibrary module' {
         }
     }
 }
+
+Describe 'Format-AllFiles.ps1' {
+    It 'formats an isolated source file without emptying it' {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'scripts' 'Format-AllFiles.ps1'
+        $fixturePath = Join-Path $TestDrive 'Sample.ps1'
+        Copy-Item -Path (Join-Path $PSScriptRoot '..' 'Public' 'Invoke-LaunchLibraryRequest.ps1') -Destination $fixturePath
+
+        & $scriptPath -Path $TestDrive
+
+        $content = [IO.File]::ReadAllText($fixturePath)
+        $content | Should -Not -BeNullOrEmpty
+        { [scriptblock]::Create($content) } | Should -Not -Throw
+    }
+}
