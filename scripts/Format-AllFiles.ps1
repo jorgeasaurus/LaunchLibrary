@@ -16,10 +16,10 @@ if (-not $module) {
     throw 'PSScriptAnalyzer is required. Run ./build.ps1 to install build dependencies.'
 }
 
-Import-Module -Name $module.Path -ErrorAction Stop
-$formatter = Get-Command -Name Invoke-Formatter -Module PSScriptAnalyzer -ErrorAction SilentlyContinue
+Import-Module -Name $module.Path -Force -ErrorAction Stop
+$formatter = Get-Command -Name Invoke-Formatter -ErrorAction SilentlyContinue
 if (-not $formatter) {
-    throw "PSScriptAnalyzer $($module.Version) did not expose Invoke-Formatter. Reinstall PSScriptAnalyzer and try again."
+    throw "PSScriptAnalyzer $($module.Version) did not expose Invoke-Formatter. Run ./build.ps1, then try again."
 }
 
 $files = Get-ChildItem -Path $Path -Recurse -File |
