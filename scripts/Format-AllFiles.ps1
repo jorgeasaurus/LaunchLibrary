@@ -47,7 +47,7 @@ $files = Get-ChildItem -Path $Path -Recurse -File |
 # leaves the source tree unchanged instead of writing an empty replacement.
 $formattedFiles = foreach ($file in $files) {
     [pscustomobject]@{
-        Path = $file.FullName
+        Path    = $file.FullName
         Content = & $formatter -ScriptDefinition ([IO.File]::ReadAllText($file.FullName)) -Settings CodeFormattingOTBS
     }
 }

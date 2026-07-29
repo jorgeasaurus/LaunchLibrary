@@ -82,13 +82,13 @@
     VariablesToExport = @()
     AliasesToExport   = @()
 
-    PrivateData = @{
+    PrivateData       = @{
         PSData = @{
-            Tags         = @('LaunchLibrary', 'Space', 'Spaceflight', 'API', 'REST')
-            LicenseUri    = 'https://github.com/jorgeasaurus/LaunchLibrary/blob/main/LICENSE'
-            ProjectUri    = 'https://github.com/jorgeasaurus/LaunchLibrary'
-            IconUri       = 'https://raw.githubusercontent.com/jorgeasaurus/LaunchLibrary/main/docs/assets/launchlibrary.png'
-            ReleaseNotes  = 'Initial release with complete Launch Library 2.3.0 read API coverage.'
+            Tags                     = @('LaunchLibrary', 'Space', 'Spaceflight', 'API', 'REST')
+            LicenseUri               = 'https://github.com/jorgeasaurus/LaunchLibrary/blob/main/LICENSE'
+            ProjectUri               = 'https://github.com/jorgeasaurus/LaunchLibrary'
+            IconUri                  = 'https://raw.githubusercontent.com/jorgeasaurus/LaunchLibrary/main/docs/assets/launchlibrary.png'
+            ReleaseNotes             = 'Initial release with complete Launch Library 2.3.0 read API coverage.'
             RequireLicenseAcceptance = $false
         }
     }

@@ -3,3 +3,4 @@ site/
 .pester/
 .DS_Store
 *.user
+PSG.ps1
