@@ -5,6 +5,8 @@
 [![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-0969DA)](https://jorgeasaurus.github.io/LaunchLibrary/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
+![LaunchLibrary social card](docs/assets/launchlibrary-social-card.png)
+
 Cross-platform PowerShell client for all 116 read operations in the Launch Library 2.3.0 API.
 
 ## Install
