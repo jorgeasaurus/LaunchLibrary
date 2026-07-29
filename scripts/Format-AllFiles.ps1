@@ -17,6 +17,10 @@ if (-not $module) {
 }
 
 Import-Module -Name $module.Path -ErrorAction Stop
+$formatter = Get-Command -Name Invoke-Formatter -Module PSScriptAnalyzer -ErrorAction SilentlyContinue
+if (-not $formatter) {
+    throw "PSScriptAnalyzer $($module.Version) did not expose Invoke-Formatter. Reinstall PSScriptAnalyzer and try again."
+}
 
 $files = Get-ChildItem -Path $Path -Recurse -File |
     Where-Object {
@@ -29,7 +33,7 @@ $files = Get-ChildItem -Path $Path -Recurse -File |
 $formattedFiles = foreach ($file in $files) {
     [pscustomobject]@{
         Path = $file.FullName
-        Content = Invoke-Formatter -ScriptDefinition ([IO.File]::ReadAllText($file.FullName)) -Settings CodeFormattingOTBS
+        Content = & $formatter -ScriptDefinition ([IO.File]::ReadAllText($file.FullName)) -Settings CodeFormattingOTBS
     }
 }
 
