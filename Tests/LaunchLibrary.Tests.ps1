@@ -7,8 +7,9 @@ Describe 'LaunchLibrary module' {
     It 'imports with all expected commands' {
         $module = Get-Module LaunchLibrary
         $module | Should -Not -BeNullOrEmpty
-        $module.ExportedCommands.Count | Should -Be 67
+        $module.ExportedCommands.Count | Should -Be 68
         Get-Command Get-LaunchLibraryLaunch -Module LaunchLibrary | Should -Not -BeNullOrEmpty
+        Get-Command Get-LaunchLibraryLaunchList -Module LaunchLibrary | Should -Not -BeNullOrEmpty
         Get-Command Get-LaunchLibraryNextLaunch -Module LaunchLibrary | Should -Not -BeNullOrEmpty
     }
 
@@ -72,6 +73,18 @@ Describe 'LaunchLibrary module' {
             $result.id | Should -Be 'next-launch'
             $script:lastRequestUri | Should -Match '/2\.3\.0/launches/upcoming/'
             $script:lastRequestUri | Should -Match 'limit=1'
+        }
+
+        It 'uses the base launch endpoint for launch list requests' {
+            Mock Invoke-RestMethod {
+                $script:lastRequestUri = $Uri
+                [pscustomobject]@{ count = 1; next = $null; results = @([pscustomobject]@{ id = 'launch-list-item' }) }
+            }
+
+            $result = Get-LaunchLibraryLaunchList -Query @{ limit = 1 }
+
+            $result.id | Should -Be 'launch-list-item'
+            $script:lastRequestUri | Should -Match '/2\.3\.0/launches/\?limit=1'
         }
 
         It 'rejects invalid documented API paths' {

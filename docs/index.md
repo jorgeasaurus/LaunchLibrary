@@ -6,6 +6,7 @@
 Install-Module LaunchLibrary -Scope CurrentUser
 Connect-LaunchLibrary -ApiKey $env:LAUNCH_LIBRARY_API_KEY
 Get-LaunchLibraryLaunch -Scope Upcoming -Query @{ limit = 5 }
+Get-LaunchLibraryLaunchList -Query @{ limit = 5 }
 Get-LaunchLibraryNextLaunch
 ```
 

@@ -55,6 +55,7 @@
         'Get-LaunchLibraryLauncher'
         'Get-LaunchLibraryLauncherConfiguration'
         'Get-LaunchLibraryLauncherConfigurationFamily'
+        'Get-LaunchLibraryLaunchList'
         'Get-LaunchLibraryLocation'
         'Get-LaunchLibraryMissionPatch'
         'Get-LaunchLibraryNextEvent'

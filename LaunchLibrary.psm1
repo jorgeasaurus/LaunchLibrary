@@ -15,6 +15,7 @@ $functionsToExport = @(
     'Disconnect-LaunchLibrary'
     'Get-LaunchLibraryConnection'
     'Get-LaunchLibraryEndpoint'
+    'Get-LaunchLibraryLaunchList'
     'Get-LaunchLibraryNextEvent'
     'Get-LaunchLibraryNextLaunch'
     'Get-LaunchLibraryPreviousEvent'

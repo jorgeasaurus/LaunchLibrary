@@ -1,3 +1,18 @@
+function Get-LaunchLibraryLaunchList {
+    <#
+    .SYNOPSIS
+    Gets launches from the base /launches/ endpoint.
+    #>
+    [CmdletBinding()]
+    param(
+        [hashtable]$Query,
+        [switch]$All,
+        [switch]$Raw
+    )
+
+    Get-LaunchLibraryLaunch -Query $Query -All:$All -Raw:$Raw
+}
+
 function Get-LaunchLibraryUpcomingLaunch {
     <#
     .SYNOPSIS
