@@ -17,8 +17,9 @@ Install-Module LaunchLibrary -Scope CurrentUser
 
 ## Quick start
 
+Anonymous API access is limited to **15 calls per hour**. Configure an API key for higher limits.
+
 ```powershell
-# Anonymous calls are rate limited by The Space Devs.
 Connect-LaunchLibrary -ApiKey $env:LAUNCH_LIBRARY_API_KEY
 
 Get-LaunchLibraryLaunch -Scope Upcoming -Query @{ limit = 5 }
