@@ -7,8 +7,9 @@ Describe 'LaunchLibrary module' {
     It 'imports with all expected commands' {
         $module = Get-Module LaunchLibrary
         $module | Should -Not -BeNullOrEmpty
-        $module.ExportedCommands.Count | Should -Be 61
+        $module.ExportedCommands.Count | Should -Be 67
         Get-Command Get-LaunchLibraryLaunch -Module LaunchLibrary | Should -Not -BeNullOrEmpty
+        Get-Command Get-LaunchLibraryNextLaunch -Module LaunchLibrary | Should -Not -BeNullOrEmpty
     }
 
     It 'catalogs all 116 OpenAPI GET operations' {
@@ -58,6 +59,19 @@ Describe 'LaunchLibrary module' {
 
             @(Get-LaunchLibraryAgency -All).id | Should -Be @(1, 2)
             Assert-MockCalled Invoke-RestMethod -Times 2
+        }
+
+        It 'uses the upcoming launch endpoint for next launch requests' {
+            Mock Invoke-RestMethod {
+                $script:lastRequestUri = $Uri
+                [pscustomobject]@{ count = 1; next = $null; results = @([pscustomobject]@{ id = 'next-launch' }) }
+            }
+
+            $result = Get-LaunchLibraryNextLaunch -Query @{ search = 'Artemis' }
+
+            $result.id | Should -Be 'next-launch'
+            $script:lastRequestUri | Should -Match '/2\.3\.0/launches/upcoming/'
+            $script:lastRequestUri | Should -Match 'limit=1'
         }
 
         It 'rejects invalid documented API paths' {

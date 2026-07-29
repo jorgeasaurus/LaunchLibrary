@@ -57,9 +57,13 @@
         'Get-LaunchLibraryLauncherConfigurationFamily'
         'Get-LaunchLibraryLocation'
         'Get-LaunchLibraryMissionPatch'
+        'Get-LaunchLibraryNextEvent'
+        'Get-LaunchLibraryNextLaunch'
         'Get-LaunchLibraryPad'
         'Get-LaunchLibraryPayload'
         'Get-LaunchLibraryPayloadFlight'
+        'Get-LaunchLibraryPreviousEvent'
+        'Get-LaunchLibraryPreviousLaunch'
         'Get-LaunchLibraryProgram'
         'Get-LaunchLibraryResource'
         'Get-LaunchLibrarySpacecraft'
@@ -69,6 +73,8 @@
         'Get-LaunchLibrarySpaceStation'
         'Get-LaunchLibrarySpacewalk'
         'Get-LaunchLibraryUpdate'
+        'Get-LaunchLibraryUpcomingEvent'
+        'Get-LaunchLibraryUpcomingLaunch'
         'Invoke-LaunchLibraryRequest'
     )
     CmdletsToExport   = @()

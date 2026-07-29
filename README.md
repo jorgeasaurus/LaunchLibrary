@@ -20,6 +20,8 @@ Install-Module LaunchLibrary -Scope CurrentUser
 Connect-LaunchLibrary -ApiKey $env:LAUNCH_LIBRARY_API_KEY
 
 Get-LaunchLibraryLaunch -Scope Upcoming -Query @{ limit = 5 }
+Get-LaunchLibraryNextLaunch
+Get-LaunchLibraryUpcomingEvent -Query @{ limit = 5 }
 Get-LaunchLibraryAstronaut -Query @{ search = 'Sally Ride' }
 Get-LaunchLibraryLaunch -Id '0a5f45e5-6f79-4f0e-b4ef-a6f66238a1fc'
 ```
@@ -33,6 +35,8 @@ Invoke-LaunchLibraryRequest -Path '/2.3.0/events/upcoming/' -Query @{ limit = 10
 ```
 
 Use `-All` to follow paged results and `-Raw` to return the original response envelope. `Connect-LaunchLibrary -UseDevelopment` selects The Space Devs' development endpoint.
+
+For common schedule queries, use `Get-LaunchLibraryUpcomingLaunch`, `Get-LaunchLibraryPreviousLaunch`, `Get-LaunchLibraryNextLaunch`, and their `Event` equivalents.
 
 ## Release
 

@@ -15,7 +15,13 @@ $functionsToExport = @(
     'Disconnect-LaunchLibrary'
     'Get-LaunchLibraryConnection'
     'Get-LaunchLibraryEndpoint'
+    'Get-LaunchLibraryNextEvent'
+    'Get-LaunchLibraryNextLaunch'
+    'Get-LaunchLibraryPreviousEvent'
+    'Get-LaunchLibraryPreviousLaunch'
     'Get-LaunchLibraryResource'
+    'Get-LaunchLibraryUpcomingEvent'
+    'Get-LaunchLibraryUpcomingLaunch'
     'Invoke-LaunchLibraryRequest'
 ) + @($script:LaunchLibraryResources.Command)
 

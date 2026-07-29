@@ -11,3 +11,4 @@
 - MkDocs strict build: passed.
 - Development API smoke test: passed (`Get-LaunchLibraryAgency -Query @{ limit = 1 }`).
 - Formatter recovery: restored zeroed source files and added dependency, fail-fast, and transactional safeguards.
+- Added common schedule cmdlets for upcoming, previous, and next launches and events.

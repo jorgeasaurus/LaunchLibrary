@@ -6,6 +6,7 @@
 Install-Module LaunchLibrary -Scope CurrentUser
 Connect-LaunchLibrary -ApiKey $env:LAUNCH_LIBRARY_API_KEY
 Get-LaunchLibraryLaunch -Scope Upcoming -Query @{ limit = 5 }
+Get-LaunchLibraryNextLaunch
 ```
 
 Anonymous API calls are rate limited. Use an API key for production workloads, or `Connect-LaunchLibrary -UseDevelopment` for the development service.
@@ -14,12 +15,13 @@ Anonymous API calls are rate limited. Use an API key for production workloads, o
 
 - `Get-LaunchLibraryEndpoint` lists all 116 API operations and their resource command.
 - `Get-LaunchLibrary<Resource>` commands provide normal list and ID retrieval access.
+- `Get-LaunchLibraryUpcomingLaunch`, `Get-LaunchLibraryNextLaunch`, and the matching `Event` commands simplify common schedule queries.
 - `Invoke-LaunchLibraryRequest` calls any `/2.3.0/` GET path directly.
 - `-Query` accepts all API-specific filters; `-All` follows pagination; `-Raw` returns the response envelope.
 
 ```powershell
 Get-LaunchLibraryAstronaut -Query @{ search = 'Mae Jemison'; limit = 10 }
-Get-LaunchLibraryEvent -Scope Previous -All
+Get-LaunchLibraryPreviousEvent -All
 Invoke-LaunchLibraryRequest -Path '/2.3.0/dashboard/starship/'
 ```
 
