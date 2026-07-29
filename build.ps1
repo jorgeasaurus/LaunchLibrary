@@ -20,7 +20,7 @@ function Install-BuildDependency {
             @{ Name = 'PSScriptAnalyzer'; MinimumVersion = '1.21.0' }
         )) {
         $available = Get-Module -ListAvailable -Name $dependency.Name |
-            Where-Object Version -GE ([version]$dependency.MinimumVersion) |
+            Where-Object Version -ge ([version]$dependency.MinimumVersion) |
             Sort-Object Version -Descending |
             Select-Object -First 1
         if (-not $available) {
@@ -31,8 +31,14 @@ function Install-BuildDependency {
 
 function Invoke-Analyze {
     $settings = Join-Path $PSScriptRoot 'PSScriptAnalyzerSettings.psd1'
-    $results = Invoke-ScriptAnalyzer -Path $PSScriptRoot -Recurse -Settings $settings |
-        Where-Object { $_.ScriptPath -notlike "*$([IO.Path]::DirectorySeparatorChar)build$([IO.Path]::DirectorySeparatorChar)*" }
+    $sourceFiles = Get-ChildItem -Path $PSScriptRoot -Recurse -File |
+        Where-Object {
+            $_.Extension -in '.ps1', '.psm1', '.psd1' -and
+            $_.FullName -notlike "*$([IO.Path]::DirectorySeparatorChar)build$([IO.Path]::DirectorySeparatorChar)*"
+        }
+    $results = foreach ($sourceFile in $sourceFiles) {
+        Invoke-ScriptAnalyzer -Path $sourceFile.FullName -Settings $settings
+    }
     if ($results) {
         Write-Output ($results | Format-Table -AutoSize | Out-String)
         throw "PSScriptAnalyzer found $($results.Count) issue(s)."
